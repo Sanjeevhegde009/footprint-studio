@@ -1,0 +1,97 @@
+# =====================================================================
+# NIFTY 0-DTE gamma-blast strategy — global settings
+# Paths use ${VAR:-default} form: defaults are relative to the repo root so a
+# fresh clone works as-is; override any of them with an env var (e.g. point
+# NIFTY_RAW_CSV_DIR at your tick CSVs, or NIFTY_LAKE_DIR at a fast native fs).
+# =====================================================================
+
+paths:
+  raw_csv_dir: ${NIFTY_RAW_CSV_DIR:-nifty_tick_dec2024_nov2025}
+  lake_dir: ${NIFTY_LAKE_DIR:-data/lake}    # generated parquet lake (override to a fast fs)
+  reports_dir: ${NIFTY_REPORTS_DIR:-reports}
+
+# Pluggable chart/backtest data sources. `active` is the default; the UI can switch.
+#   capability tick -> full order-flow footprint; bar -> candlestick + backtest only.
+data:
+  active: nifty_options
+  sources:
+    nifty_options:                          # original NIFTY option tick CSVs (tick)
+      type: nifty_option_csv
+      dir: ${NIFTY_RAW_CSV_DIR:-nifty_tick_dec2024_nov2025}
+      session: ["09:15:00", "15:29:59"]
+    ohlcv_csv:                              # bring-your-own OHLCV CSVs (bar)
+      type: ohlcv_csv
+      dir: ${NIFTY_OHLCV_DIR:-sample_data/ohlcv}   # ships a DEMO.csv so this works on a fresh clone
+    yahoo:                                  # equities / indices / crypto via yfinance (bar)
+      type: yahoo
+
+# Trading session (IST, tz-naive everywhere)
+session:
+  open: "09:15:00"
+  close: "15:29:59"
+  force_flat: "15:25:00"      # flatten before settlement on expiry day
+  settlement_print: "15:30:00"  # non-tradable, dropped
+
+# Universe filter for round 1
+universe:
+  dte: 0                       # expiry-day only
+  atm_band_pct: 0.015          # keep strikes within +/- 1.5% of spot
+  atm_band_strikes: 12         # fallback: +/- N strikes around ATM when spot is stale
+  min_ticks_per_min: 1         # a minute is "tradable" only if it had >=1 real trade
+
+# Bar building
+bars:
+  strike_step: 50              # NIFTY strike spacing for nearby strikes
+
+# Put-call parity / synthetic spot
+parity:
+  n_nearby_strikes: 5          # strikes around parity-ATM used for the median forward
+  max_staleness_min: 3         # minutes a stale spot may be carried forward before flagged
+  risk_free_rate: 0.065        # only used if DTE > 0; negligible at 0-DTE
+
+# Lot size by period (NIFTY lot changed during the data window)
+lot_size:
+  default: 75
+
+# Transaction cost model (NSE index options, sell-side STT regime post Oct-2024)
+costs:
+  brokerage_per_order: 20.0    # flat INR per executed order (entry and exit each)
+  stt_sell_pct: 0.001          # 0.10% of premium on SELL side (options)
+  exch_txn_pct: 0.0003503      # NSE options exchange txn charge on premium
+  sebi_pct: 0.000001           # 0.0001% of premium
+  stamp_buy_pct: 0.00003       # 0.003% on BUY side
+  gst_pct: 0.18                # on (brokerage + exch txn + sebi)
+  # Slippage for LIQUID ATM weekly options is spread-dominated (1-3 ticks), not
+  # volatility-dominated. Model it as a fixed half-spread in ticks plus a small
+  # impact term proportional to intrabar range (NOT 0.5*range, which conflates
+  # volatility with spread and is wildly pessimistic for this universe).
+  slippage_ticks: 2            # ~half-spread of a couple ticks, per side
+  tick_size: 0.05              # option price tick
+  half_spread_frac_of_range: 0.10  # small impact term * intrabar range, per side
+  max_fill_frac_of_bar_vol: 0.10  # cannot fill more than this fraction of a bar's volume
+
+# Exit policy (composable; evaluated each minute after entry, in this order)
+exits:
+  use_pred_duration: true      # exit after model-predicted duration (minutes)
+  max_hold_min: 25             # hard cap on holding time
+  # Convex exit policy for long options: cut losers fast, ride winners. The
+  # trailing stop only ARMS once the trade is in decent profit; before that only
+  # the (tight) hard stop governs, so winners get room to develop.
+  trail_arm_frac: 0.15         # arm the trailing stop only after +15% profit
+  trail_frac: 0.40             # then exit if premium gives back 40% of peak
+  stop_frac: 0.30              # hard stop: exit if premium drops 30% below entry
+  tp_frac: 0.0                 # take-profit (0 = disabled; ride with trailing stop)
+  cvd_flip_bars: 4             # exit if signed volume is against us this many bars
+  oi_flip_bars: 4              # exit if OI unwinds (oi_delta<0) this many bars
+
+# Position management
+position:
+  one_at_a_time: true          # at most one open option position per expiry-day
+  lots: 1                      # number of lots per trade
+
+# Walk-forward CV
+cv:
+  n_lockbox_expiries: 9        # final untouched test set (last N expiries)
+  min_train_expiries: 20       # first training window size
+  test_expiries_per_fold: 3    # step / test block size
+  embargo_days: 1

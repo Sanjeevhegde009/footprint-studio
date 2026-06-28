@@ -1,0 +1,19 @@
+# data: raw CSVs and the generated parquet lake are NOT versioned
+nifty_tick_dec2024_nov2025/
+/root/nifty_gamma_data/
+data/
+reports/
+venv/
+*.parquet
+
+# secrets — never commit real API keys
+.env
+*.env
+!.env.example
+
+# python
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/

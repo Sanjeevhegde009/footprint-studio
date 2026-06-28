@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>NIFTY Footprint Chart</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div id="app">
+  <div id="toolbar">
+    <div class="grp"><label>Source</label><select id="source"></select></div>
+    <div class="grp"><label>Chart</label>
+      <select id="ctype"><option value="footprint">Footprint</option><option value="candle">Candlestick</option></select>
+    </div>
+    <div class="grp" id="symwrap">
+      <input id="symsearch" placeholder="Search symbol (strike CE/PE)…" autocomplete="off"/>
+      <div id="symlist"></div>
+    </div>
+    <div class="grp"><label>Date</label><select id="date"></select></div>
+    <div class="grp"><label>TF</label>
+      <select id="interval">
+        <option value="60">1m</option><option value="180">3m</option>
+        <option value="300" selected>5m</option><option value="900">15m</option>
+        <option value="1800">30m</option><option value="3600">1h</option>
+        <option value="86400">1D</option><option value="604800">1W</option>
+      </select>
+    </div>
+    <div class="grp"><label>Box</label>
+      <input id="box" type="number" step="0.05" min="0" value="0" style="width:64px"/>
+      <span class="tag" id="boxauto"></span>
+    </div>
+    <div class="grp"><label>Mode</label>
+      <select id="mode">
+        <option value="imbalance" selected>Imbalance</option>
+        <option value="bidask">Bid×Ask</option>
+        <option value="delta">Delta</option>
+        <option value="volume">Volume</option>
+      </select>
+    </div>
+    <div class="grp"><label>Imb×</label><input id="ratio" type="number" step="0.5" min="1" value="3" style="width:46px"/></div>
+    <div class="grp"><label>Stack</label><input id="stack" type="number" step="1" min="2" value="3" style="width:42px"/></div>
+    <div class="grp">
+      <label><input type="checkbox" id="tPoc" checked/>POC</label>
+      <label><input type="checkbox" id="tVa" checked/>VA</label>
+      <label><input type="checkbox" id="tProfile" checked/>Profile</label>
+      <label><input type="checkbox" id="tCum" checked/>CumΔ</label>
+    </div>
+    <button id="reset">Reset view</button>
+    <button id="stratBtn">🧠 Strategy</button>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--buy)"></span>Buy imb</span>
+      <span><span class="sw" style="background:var(--sell)"></span>Sell imb</span>
+      <span><span class="sw" style="background:#e8a33d"></span>Stacked</span>
+      <span><span class="sw" style="background:var(--poc)"></span>POC</span>
+    </div>
+    <div id="status">loading…</div>
+  </div>
+  <div id="chartwrap">
+    <canvas id="chart"></canvas>
+    <div id="hud"></div>
+    <div id="tip"></div>
+
+    <div id="spanel" class="hidden">
+      <div class="sp-head"><span>🧠 AI Strategy Lab</span><span id="sp-close">✕</span></div>
+      <div class="sp-body">
+        <div id="sp-stat" class="sp-stat"></div>
+        <textarea id="sp-prompt" rows="3"
+          placeholder="Describe a strategy in plain English, e.g. 'Go long when cumulative delta turns up and price reclaims VWAP; exit when delta flips negative.'"></textarea>
+        <div class="sp-row">
+          <button id="sp-gen">Generate with AI</button>
+          <select id="sp-ex" title="built-in examples"><option value="">examples…</option></select>
+        </div>
+        <div id="sp-name" class="sp-name"></div>
+        <div id="sp-desc" class="sp-desc"></div>
+        <label class="sp-lbl">Strategy code — <code>generate_signals(df)</code> (editable)</label>
+        <textarea id="sp-code" class="mono" rows="10" spellcheck="false"></textarea>
+        <div class="sp-row">
+          <button id="sp-show">▸ Show signals on chart</button>
+          <button id="sp-bt" class="primary">▸ Backtest</button>
+        </div>
+        <div class="sp-row sp-small">
+          <label>Range</label>
+          <input id="sp-start" placeholder="start YYYY-MM-DD"/>
+          <input id="sp-end" placeholder="end (blank=all)"/>
+        </div>
+        <div id="sp-metrics" class="sp-metrics"></div>
+        <canvas id="sp-eq" height="130"></canvas>
+        <div id="sp-msg" class="sp-msg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

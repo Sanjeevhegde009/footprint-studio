@@ -1,0 +1,71 @@
+:root{
+  --bg:#0e1116; --panel:#151a22; --grid:#1d2430; --txt:#c9d1d9; --muted:#7d8896;
+  --buy:#26a69a; --sell:#ef5350; --buyhi:#4cd9c7; --sellhi:#ff7a78;
+  --poc:#f5c542; --va:rgba(110,140,220,.14); --accent:#3b82f6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
+  font:12px/1.3 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100vh}
+
+#toolbar{display:flex;align-items:center;gap:8px;padding:6px 10px;
+  background:var(--panel);border-bottom:1px solid var(--grid);flex-wrap:wrap}
+#toolbar label{color:var(--muted);margin-left:6px}
+#toolbar .grp{display:flex;align-items:center;gap:4px}
+select,input,button{background:#0f1620;color:var(--txt);border:1px solid var(--grid);
+  border-radius:4px;padding:4px 6px;font-size:12px;outline:none}
+button{cursor:pointer}button:hover{border-color:var(--accent)}
+input[type=checkbox]{accent-color:var(--accent)}
+#symwrap{position:relative}
+#symsearch{width:230px}
+#symlist{position:absolute;top:30px;left:0;width:340px;max-height:340px;overflow:auto;
+  background:#0f1620;border:1px solid var(--grid);border-radius:4px;z-index:30;display:none}
+#symlist div{padding:5px 8px;cursor:pointer;border-bottom:1px solid #11161f;white-space:nowrap}
+#symlist div:hover{background:#1b2430}
+.tag{color:var(--muted);font-size:11px}
+
+#status{margin-left:auto;color:var(--muted);font-size:11px}
+.legend{display:flex;gap:10px;align-items:center;font-size:11px;color:var(--muted)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px;vertical-align:-1px}
+
+#chartwrap{position:relative;flex:1;min-height:0}
+#chart{display:block;width:100%;height:100%}
+#hud{position:absolute;top:8px;left:10px;pointer-events:none;background:rgba(10,14,20,.72);
+  border:1px solid var(--grid);border-radius:5px;padding:6px 9px;font-size:11px;max-width:330px;
+  line-height:1.5}
+#hud b{color:#fff}
+#tip{position:absolute;pointer-events:none;background:rgba(12,16,24,.95);border:1px solid var(--grid);
+  border-radius:5px;padding:6px 8px;font-size:11px;display:none;z-index:20;white-space:nowrap}
+.pos{color:var(--buyhi)}.neg{color:var(--sellhi)}
+.muted{color:var(--muted);cursor:help}
+
+/* ---- AI Strategy Lab panel ---- */
+#stratBtn{background:#16263a;border-color:#27496e}
+#spanel{position:absolute;top:0;right:0;width:390px;height:100%;z-index:40;
+  background:rgba(13,18,26,.97);border-left:1px solid var(--grid);
+  display:flex;flex-direction:column;box-shadow:-8px 0 24px rgba(0,0,0,.45)}
+#spanel.hidden{display:none}
+.sp-head{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;
+  background:var(--panel);border-bottom:1px solid var(--grid);font-weight:600}
+#sp-close{cursor:pointer;color:var(--muted)}#sp-close:hover{color:#fff}
+.sp-body{padding:10px 12px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.sp-stat{font-size:11px;color:var(--muted)}
+.sp-row{display:flex;gap:6px;align-items:center}
+.sp-small label{color:var(--muted)} .sp-small input{flex:1;min-width:0}
+#spanel textarea,#spanel input,#spanel select{width:100%;flex:none;background:#0c1320;color:var(--txt);
+  border:1px solid var(--grid);border-radius:5px;padding:6px;font-size:12px}
+#sp-prompt{min-height:64px;resize:vertical;line-height:1.4}
+#spanel textarea.mono{min-height:240px;resize:vertical;
+  font:11.5px/1.5 "Cascadia Code",Consolas,monospace;white-space:pre;overflow:auto}
+#spanel button{flex:1;padding:7px;border-radius:5px;background:#15202e}
+#spanel button.primary{background:#1e3a5f;border-color:#2f6fb0}
+#spanel button:hover{border-color:var(--accent)}
+.sp-lbl{font-size:10.5px;color:var(--muted);margin-top:2px}
+.sp-lbl code{color:#9bbce0}
+.sp-name{font-weight:600;color:#cfe3ff}
+.sp-desc{font-size:11.5px;color:#9fb0c2;line-height:1.45}
+.sp-metrics{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:11.5px}
+.sp-metrics .k{color:var(--muted)} .sp-metrics .v{text-align:right;font-variant-numeric:tabular-nums}
+#sp-eq{width:100%;background:#0a0f16;border:1px solid var(--grid);border-radius:5px}
+.sp-msg{font-size:11px;color:var(--sellhi);white-space:pre-wrap}
+.spin{color:var(--accent)}

@@ -1,0 +1,25 @@
+# =====================================================================
+# Gamma-blast labeling parameters (VERSIONED).
+# Bump `version` whenever any value changes so label sets stay
+# comparable across experiments. Stored alongside the labels.
+# =====================================================================
+version: 2
+
+# Layer A — underlying (synthetic-spot) blast regime via triple barrier
+# (v1 was stricter: k=2.5, gate=0.20, m=0.5, H=20 -> 0.87% base rate, 19/52
+#  expiries with zero blasts. v2 keeps genuine ~2-sigma explosive moves but a
+#  lower premium gate for healthier event density and walk-forward coverage.)
+layer_a:
+  vol_ewma_span_min: 15        # causal EWMA span for sigma_t (1-min spot returns)
+  vol_floor_bps: 3.0           # floor on per-minute sigma (basis points of spot)
+  barrier_k: 2.0               # profit/stop barrier = k * sigma_t * sqrt(H)
+  horizon_min: 25              # time barrier H (minutes), capped by session end
+  mae_filter_m: 0.6            # blast requires max-adverse-excursion < m * barrier
+  min_run_min: 2               # move must persist at least this many minutes
+
+# Layer B — tradable option-level target
+layer_b:
+  signal_lead_min: 2           # blast must START within next N minutes for blast_start=1
+  option_return_gate: 0.15     # option premium must run >= 15% gross over the run
+  duration_cap_min: 25         # duration regression target capped at H
+  min_premium: 2.0             # ignore ultra-cheap options (lottery noise / unfillable)

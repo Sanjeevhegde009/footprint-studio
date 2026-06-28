@@ -1,0 +1,38 @@
+[project]
+name = "nifty_gamma"
+version = "0.1.0"
+description = "NIFTY 0-DTE gamma-blast strategy: data foundation, backtester, and models"
+requires-python = ">=3.12"
+dependencies = [
+    "polars>=1.0",
+    "pyarrow",
+    "duckdb",
+    "numpy",
+    "numba",
+    "lightgbm",
+    "yfinance",
+    "pandas",
+    "scikit-learn",
+    "pydantic>=2",
+    "pyyaml",
+    "typer",
+    "fastapi",
+    "uvicorn",
+    "anthropic",
+    "openai",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
